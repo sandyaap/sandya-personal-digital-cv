@@ -26,12 +26,12 @@
     'proj-2': {
       category: 'IoT & Embedded',
       year: '2026',
-      title: 'Alat Pendeteksi Angin Kencang dengan Notifikasi Telegram dan Website',
+      title: 'Alat Pendeteksi Angin Kencang dengan Notifikasi Whatsapp dan Website',
       image: 'assets/projects/anginkencang.jpg',
       imageAlt: 'Dokumentasi proyek alat pendeteksi angin kencang IoT',
       highlights: [
         'Sensor kecepatan angin terintegrasi dengan sistem peringatan dini',
-        'Integrasi bot Telegram dan dashboard website pemantauan real-time'
+        'Integrasi bot Whatsapp dan dashboard website pemantauan real-time'
       ]
     },
     'proj-3': {
@@ -136,20 +136,20 @@
       credentialId: null
     },
     'cert-5': {
+      issuer: 'Digital Talent Scholarship',
+      year: '2025',
+      title: 'Mindset Digital (Micro Skill)',
+      description: 'Sertifikasi micro-skill penguatan literasi digital, pola pikir adaptif teknologi, dan kolaborasi kerja modern.',
+      credentialUrl: null,
+      credentialId: '2299815850-6900'
+    },
+    'cert-6': {
       issuer: 'Cisco Networking Academy',
       year: '2024',
       title: 'Linux Unhatched',
       description: 'Pelatihan dasar administrasi sistem operasi Linux, perintah CLI esensial, manajemen file, dan hak akses.',
       credentialUrl: 'https://www.credly.com/badges/6d557901-f792-49e6-a38d-dd05c1f6f650/linked_in_profile',
       credentialId: null
-    },
-    'cert-6': {
-      issuer: 'Digital Talent Scholarship',
-      year: '2024/2025',
-      title: 'Mindset Digital (Micro Skill)',
-      description: 'Sertifikasi micro-skill penguatan literasi digital, pola pikir adaptif teknologi, dan kolaborasi kerja modern.',
-      credentialUrl: null,
-      credentialId: '2299815850-6900'
     }
   };
 
@@ -159,18 +159,24 @@
   const toastEl = document.getElementById('toast');
   const toastMsgEl = document.getElementById('toast-message');
   let toastTimer = null;
+  let toastHideTimer = null;
 
   function showToast(message) {
     if (!toastEl || !toastMsgEl) return;
+    if (toastTimer) clearTimeout(toastTimer);
+    if (toastHideTimer) clearTimeout(toastHideTimer);
+
+    toastEl.classList.remove('is-leaving');
     toastMsgEl.textContent = message;
     toastEl.hidden = false;
 
-    if (toastTimer) {
-      clearTimeout(toastTimer);
-    }
     toastTimer = setTimeout(() => {
-      toastEl.hidden = true;
-    }, 2800);
+      toastEl.classList.add('is-leaving');
+      toastHideTimer = setTimeout(() => {
+        toastEl.hidden = true;
+        toastEl.classList.remove('is-leaving');
+      }, 220);
+    }, 2600);
   }
 
   /* ------------------------------------------------------------------------
@@ -295,12 +301,18 @@
           btn.setAttribute('aria-selected', String(active));
         });
 
+        let visibleIndex = 0;
         items.forEach((item) => {
           const categories = (item.getAttribute('data-category') || '').split(/\s+/);
           const matches = selected === 'all' || categories.includes(selected);
+          item.classList.remove('is-filtering-in');
           item.classList.toggle('is-hidden', !matches);
           if (matches) {
             item.classList.add('is-visible');
+            item.style.setProperty('--filter-delay', `${Math.min(visibleIndex * 45, 280)}ms`);
+            void item.offsetWidth;
+            item.classList.add('is-filtering-in');
+            visibleIndex += 1;
           }
         });
       });
@@ -308,12 +320,258 @@
   }
 
   setupFilterGroup('skills', '#skills-grid', '.skill-card');
-  setupFilterGroup('projects', '#projects-grid', '.project-card');
+
+  /* ------------------------------------------------------------------------
+     4b. Projects 3D Curved Showcase Carousel + Category Filter
+     ------------------------------------------------------------------------ */
+  const projectsShowcase = document.getElementById('projects-showcase');
+  const projectsTrack = document.getElementById('projects-grid');
+  const projectsFilterBar = document.querySelector('[data-filter-group="projects"]');
+  const carouselPrevBtn = document.getElementById('carousel-prev');
+  const carouselNextBtn = document.getElementById('carousel-next');
+  const carouselCounter = document.getElementById('carousel-counter');
+  const carouselDotsWrap = document.getElementById('carousel-dots');
+  const activeCaptionBox = document.getElementById('project-active-caption');
+  const activeProjectTitle = document.getElementById('active-project-title');
+  const activeProjectSub = document.getElementById('active-project-sub');
+  const activeProjectInspect = document.getElementById('active-project-inspect');
+
+  if (projectsTrack) {
+    const allProjectCards = Array.from(projectsTrack.querySelectorAll('.project-card'));
+    let visibleProjectCards = [...allProjectCards];
+    let activeProjectIdx = 0;
+
+    function getCarouselMetrics() {
+      const vw = window.innerWidth;
+      if (vw <= 640) {
+        return { stepX: 225, outerX: 195, zCenter: 90, zNear: 35, zFar: 0 };
+      }
+      if (vw <= 1024) {
+        return { stepX: 340, outerX: 290, zCenter: 105, zNear: 45, zFar: 0 };
+      }
+      return { stepX: 430, outerX: 375, zCenter: 120, zNear: 50, zFar: 0 };
+    }
+
+    function computeOffset(index, active, total) {
+      let diff = index - active;
+      if (total >= 4) {
+        const half = Math.floor(total / 2);
+        if (diff > half) diff -= total;
+        if (diff < -half) diff += total;
+      }
+      return diff;
+    }
+
+    function renderCarouselDots() {
+      if (!carouselDotsWrap) return;
+      carouselDotsWrap.innerHTML = '';
+      visibleProjectCards.forEach((card, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `carousel-dot${idx === activeProjectIdx ? ' is-active' : ''}`;
+        dot.setAttribute('aria-label', `Tampilkan proyek ${idx + 1}`);
+        dot.setAttribute('aria-selected', String(idx === activeProjectIdx));
+        dot.addEventListener('click', () => {
+          activeProjectIdx = idx;
+          updateProjectCarousel(true);
+        });
+        carouselDotsWrap.appendChild(dot);
+      });
+    }
+
+    function updateCaption(card, animateSwap) {
+      if (!card) return;
+      const projId = card.getAttribute('data-project-id');
+      const data = PROJECTS_DATA[projId];
+      if (!data) return;
+
+      const applyText = () => {
+        if (activeProjectTitle) activeProjectTitle.textContent = data.title;
+        if (activeProjectSub) activeProjectSub.textContent = `${data.category} · ${data.year}`;
+        if (activeProjectInspect) activeProjectInspect.setAttribute('data-open-project', projId);
+      };
+
+      if (animateSwap && activeCaptionBox) {
+        activeCaptionBox.classList.add('is-swapping');
+        window.setTimeout(() => {
+          applyText();
+          activeCaptionBox.classList.remove('is-swapping');
+        }, 120);
+      } else {
+        applyText();
+      }
+    }
+
+    function updateProjectCarousel(animateSwap = false) {
+      const total = visibleProjectCards.length;
+      const metrics = getCarouselMetrics();
+
+      allProjectCards.forEach((card) => {
+        const visiblePos = visibleProjectCards.indexOf(card);
+        if (visiblePos === -1) {
+          card.classList.add('is-hidden');
+          card.classList.remove('is-center');
+          card.style.opacity = '0';
+          card.style.zIndex = '0';
+          card.style.pointerEvents = 'none';
+          return;
+        }
+
+        card.classList.remove('is-hidden');
+        const offset = computeOffset(visiblePos, activeProjectIdx, total);
+        const absOffset = Math.abs(offset);
+
+        let transformStr = '';
+        let opacity = 0;
+        let zIndex = 1;
+        let filterStr = 'none';
+        let pointerEvents = 'none';
+
+        if (offset === 0) {
+          transformStr = `translate(-50%, -50%) translate3d(0px, 0px, ${metrics.zCenter}px) rotateY(0deg) scale(1)`;
+          opacity = 1;
+          zIndex = 20;
+          pointerEvents = 'auto';
+        } else if (absOffset === 1) {
+          const tx = offset * metrics.stepX;
+          const ry = offset * -28;
+          transformStr = `translate(-50%, -50%) translate3d(${tx}px, 8px, ${metrics.zNear}px) rotateY(${ry}deg) scale(0.84)`;
+          opacity = 0.82;
+          zIndex = 12;
+          filterStr = 'blur(0.4px)';
+          pointerEvents = 'auto';
+        } else if (absOffset === 2) {
+          const tx = offset * metrics.outerX;
+          const ry = offset * -44;
+          transformStr = `translate(-50%, -50%) translate3d(${tx}px, 18px, ${metrics.zFar}px) rotateY(${ry}deg) scale(0.68)`;
+          opacity = 0.42;
+          zIndex = 6;
+          filterStr = 'blur(1.3px)';
+          pointerEvents = 'auto';
+        } else {
+          const dir = offset > 0 ? 1 : -1;
+          transformStr = `translate(-50%, -50%) translate3d(${dir * metrics.outerX * 1.15}px, 24px, -60px) rotateY(${dir * -52}deg) scale(0.54)`;
+          opacity = 0;
+          zIndex = 1;
+        }
+
+        card.classList.toggle('is-center', offset === 0);
+        card.style.setProperty('--carousel-transform', transformStr);
+        card.style.transform = transformStr;
+        card.style.opacity = String(opacity);
+        card.style.zIndex = String(zIndex);
+        card.style.filter = filterStr;
+        card.style.pointerEvents = pointerEvents;
+        card.setAttribute('aria-hidden', String(absOffset > 2));
+      });
+
+      if (carouselCounter) {
+        const pad = (n) => String(n).padStart(2, '0');
+        carouselCounter.textContent = `${pad(activeProjectIdx + 1)} / ${pad(total)}`;
+      }
+
+      if (carouselPrevBtn) carouselPrevBtn.disabled = total <= 1;
+      if (carouselNextBtn) carouselNextBtn.disabled = total <= 1;
+
+      if (carouselDotsWrap) {
+        const dots = carouselDotsWrap.querySelectorAll('.carousel-dot');
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('is-active', idx === activeProjectIdx);
+          dot.setAttribute('aria-selected', String(idx === activeProjectIdx));
+        });
+      }
+
+      updateCaption(visibleProjectCards[activeProjectIdx], animateSwap);
+    }
+
+    function stepCarousel(delta) {
+      const total = visibleProjectCards.length;
+      if (total <= 1) return;
+      activeProjectIdx = (activeProjectIdx + delta + total) % total;
+      updateProjectCarousel(true);
+    }
+
+    if (carouselPrevBtn) {
+      carouselPrevBtn.addEventListener('click', () => stepCarousel(-1));
+    }
+
+    if (carouselNextBtn) {
+      carouselNextBtn.addEventListener('click', () => stepCarousel(1));
+    }
+
+    allProjectCards.forEach((card) => {
+      card.addEventListener('click', (event) => {
+        if (card.classList.contains('is-center')) return;
+        const idx = visibleProjectCards.indexOf(card);
+        if (idx !== -1) {
+          event.stopPropagation();
+          activeProjectIdx = idx;
+          updateProjectCarousel(true);
+        }
+      });
+    });
+
+    if (projectsShowcase) {
+      projectsShowcase.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          stepCarousel(-1);
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          stepCarousel(1);
+        }
+      });
+
+      let dragStartX = null;
+      projectsShowcase.addEventListener('pointerdown', (event) => {
+        if (event.target.closest('button')) return;
+        dragStartX = event.clientX;
+      }, { passive: true });
+
+      projectsShowcase.addEventListener('pointerup', (event) => {
+        if (dragStartX === null) return;
+        const deltaX = event.clientX - dragStartX;
+        dragStartX = null;
+        if (Math.abs(deltaX) > 45) {
+          stepCarousel(deltaX < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
+    if (projectsFilterBar) {
+      const filterTabs = projectsFilterBar.querySelectorAll('[data-filter]');
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const selected = tab.getAttribute('data-filter');
+
+          filterTabs.forEach((btn) => {
+            const active = btn === tab;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-selected', String(active));
+          });
+
+          visibleProjectCards = allProjectCards.filter((card) => {
+            const cats = (card.getAttribute('data-category') || '').split(/\s+/);
+            return selected === 'all' || cats.includes(selected);
+          });
+
+          activeProjectIdx = 0;
+          renderCarouselDots();
+          updateProjectCarousel(true);
+        });
+      });
+    }
+
+    window.addEventListener('resize', () => updateProjectCarousel(false), { passive: true });
+    renderCarouselDots();
+    updateProjectCarousel(false);
+  }
 
   /* ------------------------------------------------------------------------
      5. Modal Preview (Projects & Certificates)
      ------------------------------------------------------------------------ */
   const modal = document.getElementById('detail-modal');
+  const modalScroll = document.getElementById('modal-scroll');
   const modalCloseBtn = document.getElementById('modal-close');
   const modalCategory = document.getElementById('modal-category');
   const modalYear = document.getElementById('modal-year');
@@ -330,6 +588,9 @@
     if (!modal) return;
     lastFocusedElement = document.activeElement;
     modal.hidden = false;
+    if (modalScroll) {
+      modalScroll.scrollTop = 0;
+    }
     document.body.style.overflow = 'hidden';
     if (modalCloseBtn) {
       modalCloseBtn.focus();
@@ -423,7 +684,7 @@
       return;
     }
 
-    const projectCard = event.target.closest('.project-card[data-project-id]');
+    const projectCard = event.target.closest('.project-card.is-center[data-project-id]');
     if (projectCard) {
       openProjectModal(projectCard.getAttribute('data-project-id'));
       return;
@@ -451,6 +712,24 @@
     if (event.key === 'Escape') {
       closeModal();
       closeMobileMenu();
+      return;
+    }
+
+    if (event.key === 'Tab' && modal && !modal.hidden) {
+      const focusable = modal.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
   });
 
@@ -557,8 +836,19 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Scroll Reveal Animation
+     7. Scroll Reveal Animation (with Staggered Editorial Timing)
      ------------------------------------------------------------------------ */
+  const staggerContainers = document.querySelectorAll(
+    '.hero-content, .about-bento, .education-stack, .skills-grid, .timeline-list, .certificates-grid'
+  );
+
+  staggerContainers.forEach((container) => {
+    const children = container.querySelectorAll('.reveal');
+    children.forEach((el, index) => {
+      el.style.setProperty('--reveal-delay', `${Math.min(index * 60, 320)}ms`);
+    });
+  });
+
   const revealElements = document.querySelectorAll('.reveal');
 
   function revealAboveOrInView() {
@@ -591,4 +881,441 @@
   } else {
     revealElements.forEach((el) => el.classList.add('is-visible'));
   }
+
+  /* ------------------------------------------------------------------------
+     8. Scroll Progress Bar
+     ------------------------------------------------------------------------ */
+  const scrollProgressEl = document.getElementById('scroll-progress');
+
+  const scrollCueEl = document.getElementById('scroll-cue');
+
+  function updateScrollProgress() {
+    if (scrollCueEl) {
+      scrollCueEl.classList.toggle('is-hidden', window.scrollY > 40);
+    }
+    if (!scrollProgressEl) return;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = maxScroll > 0 ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1) : 0;
+    scrollProgressEl.style.transform = `scaleX(${progress})`;
+  }
+
+  if (scrollProgressEl) {
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress, { passive: true });
+    updateScrollProgress();
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Interactive Background Canvas (Telecom Nodes, Cursor Aura & RF Ripples)
+     ------------------------------------------------------------------------ */
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const bgCanvas = document.getElementById('bg-canvas');
+  const cursorAura = document.getElementById('cursor-aura');
+
+  if (bgCanvas && bgCanvas.getContext) {
+    const ctx = bgCanvas.getContext('2d');
+    const palette = [
+      'rgba(56, 189, 248, 0.45)',  // Powder/Sky Blue
+      'rgba(244, 114, 182, 0.42)', // Sakura Pink
+      'rgba(167, 139, 250, 0.40)', // Periwinkle
+      'rgba(125, 211, 252, 0.45)'  // Soft Ice Blue
+    ];
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const nodes = [];
+    const ripples = [];
+    const pointer = { x: -9999, y: -9999, active: false };
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgCanvas.width = Math.floor(width * dpr);
+      bgCanvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initNodes() {
+      nodes.length = 0;
+      const count = width < 768 ? 18 : 34;
+      for (let i = 0; i < count; i += 1) {
+        const isSparkle = i % 5 === 0;
+        nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.36,
+          vy: (Math.random() - 0.5) * 0.36,
+          r: isSparkle ? 4.2 + Math.random() * 2.2 : 2.2 + Math.random() * 2.6,
+          color: palette[i % palette.length],
+          isSparkle,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function drawSparkle(x, y, size, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.quadraticCurveTo(0, 0, size, 0);
+      ctx.quadraticCurveTo(0, 0, 0, size);
+      ctx.quadraticCurveTo(0, 0, -size, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -size);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFrame(time) {
+      ctx.clearRect(0, 0, width, height);
+      const maxLinkDist = width < 768 ? 110 : 145;
+
+      // Update and draw network nodes
+      for (let i = 0; i < nodes.length; i += 1) {
+        const n = nodes[i];
+        if (!prefersReducedMotion) {
+          n.x += n.vx;
+          n.y += n.vy;
+
+          if (n.x < -10) n.x = width + 10;
+          if (n.x > width + 10) n.x = -10;
+          if (n.y < -10) n.y = height + 10;
+          if (n.y > height + 10) n.y = -10;
+
+          // Gentle interactive cursor attraction/nudge
+          if (pointer.active) {
+            const dx = pointer.x - n.x;
+            const dy = pointer.y - n.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 28 && dist < 170) {
+              n.x += (dx / dist) * 0.22;
+              n.y += (dy / dist) * 0.22;
+            }
+          }
+        }
+
+        // Draw links between nearby nodes
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const m = nodes[j];
+          const dx = n.x - m.x;
+          const dy = n.y - m.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < maxLinkDist) {
+            const alpha = (1 - dist / maxLinkDist) * 0.18;
+            ctx.strokeStyle = `rgba(100, 116, 139, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.stroke();
+          }
+        }
+
+        // Draw interactive links from cursor to nearby nodes
+        if (pointer.active) {
+          const pdx = n.x - pointer.x;
+          const pdy = n.y - pointer.y;
+          const pdist = Math.hypot(pdx, pdy);
+          if (pdist < 165) {
+            const alpha = (1 - pdist / 165) * 0.28;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.15;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+        }
+
+        const pulseScale = prefersReducedMotion ? 1 : 0.88 + 0.18 * Math.sin(time * 0.002 + n.phase);
+        if (n.isSparkle) {
+          drawSparkle(n.x, n.y, n.r * pulseScale, n.color);
+        } else {
+          ctx.fillStyle = n.color;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * pulseScale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Expanding RF click ripples
+      for (let rIdx = ripples.length - 1; rIdx >= 0; rIdx -= 1) {
+        const rp = ripples[rIdx];
+        rp.radius += 2.6;
+        rp.alpha *= 0.965;
+
+        if (rp.alpha < 0.02) {
+          ripples.splice(rIdx, 1);
+          continue;
+        }
+
+        ctx.strokeStyle = `rgba(${rp.rgb}, ${rp.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (rp.radius > 18) {
+          ctx.strokeStyle = `rgba(${rp.rgbAlt}, ${(rp.alpha * 0.65).toFixed(3)})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.radius - 16, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      if (!prefersReducedMotion) {
+        window.requestAnimationFrame(drawFrame);
+      }
+    }
+
+    resizeCanvas();
+    initNodes();
+
+    if (prefersReducedMotion) {
+      drawFrame(0);
+    } else {
+      window.requestAnimationFrame(drawFrame);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initNodes();
+      if (prefersReducedMotion) drawFrame(0);
+    });
+
+    if (finePointer && !prefersReducedMotion) {
+      window.addEventListener('pointermove', (event) => {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        pointer.active = true;
+        if (cursorAura) {
+          cursorAura.style.setProperty('--aura-x', `${event.clientX}px`);
+          cursorAura.style.setProperty('--aura-y', `${event.clientY}px`);
+          cursorAura.classList.add('is-active');
+        }
+      }, { passive: true });
+
+      document.addEventListener('pointerleave', () => {
+        pointer.active = false;
+        if (cursorAura) cursorAura.classList.remove('is-active');
+      });
+    }
+
+    if (!prefersReducedMotion) {
+      window.addEventListener('pointerdown', (event) => {
+        const useBlue = ripples.length % 2 === 0;
+        ripples.push({
+          x: event.clientX,
+          y: event.clientY,
+          radius: 6,
+          alpha: 0.55,
+          rgb: useBlue ? '56, 189, 248' : '244, 114, 182',
+          rgbAlt: useBlue ? '244, 114, 182' : '167, 139, 250'
+        });
+        if (ripples.length > 6) {
+          ripples.shift();
+        }
+      }, { passive: true });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     10. Interactive Card 3D Tilt, Inner Spotlight & Hero Sparkle Parallax
+     ------------------------------------------------------------------------ */
+  if (finePointer && !prefersReducedMotion) {
+    const interactiveCards = document.querySelectorAll('.bento-card:not(.project-card), .edu-card, .timeline-card');
+    interactiveCards.forEach((card) => {
+      card.addEventListener('pointermove', (event) => {
+        const rect = card.getBoundingClientRect();
+        const relX = (event.clientX - rect.left) / rect.width;
+        const relY = (event.clientY - rect.top) / rect.height;
+        const rotateY = (relX - 0.5) * 5;
+        const rotateX = (0.5 - relY) * 5;
+
+        card.classList.add('is-tilting');
+        card.style.setProperty('--tilt-x', `${rotateX.toFixed(2)}deg`);
+        card.style.setProperty('--tilt-y', `${rotateY.toFixed(2)}deg`);
+        card.style.setProperty('--spot-x', `${(relX * 100).toFixed(1)}%`);
+        card.style.setProperty('--spot-y', `${(relY * 100).toFixed(1)}%`);
+      });
+
+      card.addEventListener('pointerleave', () => {
+        card.classList.remove('is-tilting');
+        card.style.removeProperty('--tilt-x');
+        card.style.removeProperty('--tilt-y');
+      });
+    });
+
+    const heroSection = document.querySelector('.hero-section');
+    const heroSparkles = document.querySelectorAll('.hero-section .sparkle');
+    if (heroSection && heroSparkles.length > 0) {
+      heroSection.addEventListener('pointermove', (event) => {
+        const rect = heroSection.getBoundingClientRect();
+        const nx = (event.clientX - rect.left) / rect.width - 0.5;
+        const ny = (event.clientY - rect.top) / rect.height - 0.5;
+        heroSparkles.forEach((sp, idx) => {
+          const factor = (idx + 1) * 9;
+          sp.style.setProperty('--px', `${(nx * factor).toFixed(1)}px`);
+          sp.style.setProperty('--py', `${(ny * factor).toFixed(1)}px`);
+        });
+      }, { passive: true });
+
+      heroSection.addEventListener('pointerleave', () => {
+        heroSparkles.forEach((sp) => {
+          sp.style.setProperty('--px', '0px');
+          sp.style.setProperty('--py', '0px');
+        });
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     11. Aesthetic Page-to-Page Section Transitions
+     ------------------------------------------------------------------------ */
+  const pageVeil = document.getElementById('page-transition-veil');
+  const allSections = document.querySelectorAll('main > section');
+  const heroProfile = document.getElementById('profile');
+
+  if (heroProfile) {
+    heroProfile.classList.add('is-active-page');
+  }
+
+  if ('IntersectionObserver' in window && allSections.length > 0) {
+    const pageFocusObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-active-page');
+          } else {
+            const rect = entry.boundingClientRect;
+            if (rect.bottom < 0 || rect.top > window.innerHeight) {
+              entry.target.classList.remove('is-active-page');
+            }
+          }
+        });
+      },
+      {
+        threshold: 0.06,
+        rootMargin: '40px 0px 40px 0px'
+      }
+    );
+
+    allSections.forEach((sec) => pageFocusObserver.observe(sec));
+  } else {
+    allSections.forEach((sec) => sec.classList.add('is-active-page'));
+  }
+
+  let activeScrollAnimId = null;
+
+  function cancelSmoothScroll() {
+    if (activeScrollAnimId !== null) {
+      window.cancelAnimationFrame(activeScrollAnimId);
+      activeScrollAnimId = null;
+      document.documentElement.style.scrollBehavior = '';
+    }
+  }
+
+  window.addEventListener('wheel', cancelSmoothScroll, { passive: true });
+  window.addEventListener('touchstart', cancelSmoothScroll, { passive: true });
+
+  function easeInOutCubic(t) {
+    return t < 0.5
+      ? 4 * t * t * t
+      : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function triggerVeilSweep() {
+    if (!pageVeil || prefersReducedMotion) return;
+    pageVeil.classList.remove('is-transitioning');
+    void pageVeil.offsetWidth;
+    pageVeil.classList.add('is-transitioning');
+  }
+
+  function triggerSectionEnter(targetEl, goingDown) {
+    if (!targetEl || targetEl.tagName !== 'SECTION') return;
+    targetEl.classList.add('is-active-page');
+
+    targetEl.querySelectorAll('.reveal').forEach((el) => {
+      el.classList.add('is-visible');
+    });
+
+    if (prefersReducedMotion) return;
+
+    targetEl.classList.remove('is-page-entering');
+    targetEl.style.setProperty('--enter-y', goingDown ? '28px' : '-24px');
+    void targetEl.offsetWidth;
+    targetEl.classList.add('is-page-entering');
+  }
+
+  function transitionToTarget(targetEl) {
+    const startY = window.scrollY;
+    const targetRect = targetEl.getBoundingClientRect();
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const destY = Math.min(Math.max(0, startY + targetRect.top), maxScroll);
+    const distance = destY - startY;
+    const goingDown = distance >= 0;
+
+    if (targetEl.id) {
+      setActiveNav(targetEl.id === 'top' ? 'profile' : targetEl.id);
+    }
+
+    if (prefersReducedMotion || Math.abs(distance) < 4) {
+      window.scrollTo(0, destY);
+      triggerSectionEnter(targetEl, goingDown);
+      return;
+    }
+
+    cancelSmoothScroll();
+    triggerVeilSweep();
+    triggerSectionEnter(targetEl, goingDown);
+
+    const duration = Math.min(760, Math.max(460, Math.abs(distance) * 0.36));
+    const startTime = performance.now();
+    document.documentElement.style.scrollBehavior = 'auto';
+
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = easeInOutCubic(progress);
+      window.scrollTo(0, startY + distance * eased);
+
+      if (progress < 1) {
+        activeScrollAnimId = window.requestAnimationFrame(step);
+      } else {
+        activeScrollAnimId = null;
+        document.documentElement.style.scrollBehavior = '';
+      }
+    }
+
+    activeScrollAnimId = window.requestAnimationFrame(step);
+  }
+
+  document.addEventListener('click', (event) => {
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor) return;
+
+    const href = anchor.getAttribute('href');
+    if (!href || href === '#') return;
+
+    const targetId = href.slice(1);
+    const targetEl = targetId === 'top'
+      ? document.getElementById('profile')
+      : document.getElementById(targetId);
+
+    if (!targetEl) return;
+
+    event.preventDefault();
+    closeMobileMenu();
+    transitionToTarget(targetEl);
+
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', href === '#top' ? '#profile' : href);
+    }
+  });
 })();

@@ -28,6 +28,22 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
+  <!-- Top Scroll Progress Indicator -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Soft Pastel Page-to-Page Transition Veil -->
+  <div class="page-transition-veil" id="page-transition-veil" aria-hidden="true"></div>
+
+  <!-- Interactive Ambient Background (Pastel Mesh, Subtle Grid & RF Network Canvas) -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="backdrop-grid"></div>
+    <div class="backdrop-glow backdrop-glow-pink"></div>
+    <div class="backdrop-glow backdrop-glow-blue"></div>
+    <div class="backdrop-glow backdrop-glow-violet"></div>
+    <div class="cursor-aura" id="cursor-aura"></div>
+    <canvas class="bg-canvas" id="bg-canvas"></canvas>
+  </div>
+
   <!-- Floating Pill Navbar -->
   <header class="site-header" id="top">
     <div class="nav-pill">
@@ -86,7 +102,7 @@
           <div class="hero-content">
             <div class="hero-status-badge reveal">
               <span class="status-pulse" aria-hidden="true"></span>
-              <span>BNSP Certified RF Engineer · Polines</span>
+              <span>Telecommunication Engineering · Polines</span>
             </div>
 
             <div class="hero-heading-wrap reveal">
@@ -105,12 +121,12 @@
                 Hi. I'm Sandya<br class="desktop-break"> Ayu Paramita.
               </h1>
               <p class="hero-subtitle">
-                Telecommunications Engineering Student &amp; Certified RF Engineer.
+                Telecommunication Engineering Student &amp; Certified RF Engineer.
               </p>
             </div>
 
             <p class="hero-summary reveal">
-              Telecommunication Engineering student at Semarang State Polytechnic, expected to graduate in 2027, with a BNSP certified RF Engineer, skilled in drive testing, network configuration, fiber optics, BTS troubleshooting, IoT.
+              Telecommunication Engineering student at Semarang State Polytechnic, expected to graduate in 2027, with a BNSP certified RF Engineer, skilled in drive testing, network configuration, fiber optics, BTS troubleshooting, IoT, etc.
             </p>
 
             <div class="hero-actions reveal">
@@ -137,6 +153,13 @@
           </div>
         </div>
       </div>
+
+      <a href="#about" class="scroll-cue" id="scroll-cue" aria-label="Scroll to About Me">
+        <span>Scroll</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </a>
     </section>
 
     <!-- 2. ABOUT ME -->
@@ -403,7 +426,7 @@
                 <h3 class="timeline-role">Technical Administration Intern</h3>
                 <p class="timeline-org">PT Internet Mulia Untuk Negeri (NEXA)</p>
               </div>
-              <span class="period-badge">Mar 2026 – Aug 2026</span>
+              <span class="period-badge">Mar – Aug 2026</span>
             </div>
             <ul class="timeline-bullets">
               <li>Mempelajari dasar-dasar MikroTik (basic router configuration and network management).</li>
@@ -462,143 +485,131 @@
             <h2 id="projects-heading" class="section-title">Engineering builds across networks, RF, IoT, &amp; web.</h2>
           </div>
 
-          <div class="filter-bar" role="tablist" aria-label="Filter projects by category" data-filter-group="projects">
-            <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-filter="all">All</button>
-            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="networking-server">Networking &amp; Server</button>
-            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="iot-embedded">IoT &amp; Embedded</button>
-            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="rf-electronics">RF &amp; Electronics</button>
-            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="web-development">Web Development</button>
+          <div class="projects-controls-top">
+            <span class="carousel-counter" id="carousel-counter" aria-live="polite">01 / 08</span>
+            <div class="filter-bar" role="tablist" aria-label="Filter projects by category" data-filter-group="projects">
+              <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-filter="all">All</button>
+              <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="networking-server">Networking &amp; Server</button>
+              <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="iot-embedded">IoT &amp; Embedded</button>
+              <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="rf-electronics">RF &amp; Electronics</button>
+              <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="web-development">Web Development</button>
+            </div>
           </div>
         </div>
 
-        <div class="projects-bento-grid" id="projects-grid">
-          <!-- Project 1 -->
-          <article class="bento-card project-card project-wide surface-powder reveal" data-category="networking-server" data-project-id="proj-1">
-            <div class="card-meta">
-              <span class="meta-pill">Networking &amp; Server</span>
-              <span class="meta-year">2026</span>
-            </div>
-            <h3 class="project-title">Tugas Besar Perancangan Jaringan Komputer : Gedung Sekolah B, Lab Timur, dan Lab Barat, Kampus Politeknik Negeri Semarang</h3>
-            <div class="project-mockup">
-              <img src="assets/projects/rancangjarkom.jpg" alt="Dokumentasi Perancangan Jaringan Komputer Polines" class="project-thumb" loading="lazy">
-            </div>
-            <button type="button" class="project-open-btn" data-open-project="proj-1">
-              <span>Inspect Project</span>
-              <span aria-hidden="true">↗</span>
+        <div class="projects-showcase reveal" id="projects-showcase" tabindex="0" aria-roledescription="carousel" aria-label="3D Project Showcase">
+          <div class="projects-carousel-stage">
+            <button type="button" class="carousel-nav-btn carousel-prev" id="carousel-prev" aria-label="Previous project">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
-          </article>
 
-          <!-- Project 2 -->
-          <article class="bento-card project-card surface-sakura reveal" data-category="iot-embedded" data-project-id="proj-2">
-            <div class="card-meta">
-              <span class="meta-pill">IoT &amp; Embedded</span>
-              <span class="meta-year">2026</span>
-            </div>
-            <h3 class="project-title">Alat Pendeteksi Angin Kencang dengan Notifikasi Telegram dan Website</h3>
-            <div class="project-mockup">
-              <img src="assets/projects/anginkencang.jpg" alt="Dokumentasi Alat Pendeteksi Angin Kencang" class="project-thumb" loading="lazy">
-            </div>
-            <button type="button" class="project-open-btn" data-open-project="proj-2">
-              <span>Inspect Project</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-          </article>
+            <div class="projects-track" id="projects-grid">
+              <!-- Project 1 -->
+              <article class="bento-card project-card surface-sakura" data-category="iot-embedded" data-project-id="proj-2">
+                <div class="project-card-top">
+                  <span class="meta-pill">IoT &amp; Embedded</span>
+                  <span class="meta-year">2026</span>
+                </div>
+                <div class="project-visual-frame">
+                  <img src="assets/projects/anginkencang.jpg" alt="Dokumentasi Alat Pendeteksi Angin Kencang" class="project-stage-img">
+                </div>
+              </article>
 
-          <!-- Project 3 -->
-          <article class="bento-card project-card surface-periwinkle reveal" data-category="rf-electronics" data-project-id="proj-3">
-            <div class="card-meta">
-              <span class="meta-pill">RF &amp; Electronics</span>
-              <span class="meta-year">2025</span>
-            </div>
-            <h3 class="project-title">Pembuatan Antena Mikrostrip Rectangular Patch 1×1 untuk Frekuensi 2,4 GHz</h3>
-            <div class="project-mockup">
-              <img src="assets/projects/antena.jpg" alt="Dokumentasi Antena Mikrostrip Rectangular Patch 2,4 GHz" class="project-thumb" loading="lazy">
-            </div>
-            <button type="button" class="project-open-btn" data-open-project="proj-3">
-              <span>Inspect Project</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-          </article>
+              <!-- Project 2 -->
+              <article class="bento-card project-card surface-powder" data-category="networking-server" data-project-id="proj-1">
+                <div class="project-card-top">
+                  <span class="meta-pill">Networking &amp; Server</span>
+                  <span class="meta-year">2026</span>
+                </div>
+                <div class="project-visual-frame">
+                  <img src="assets/projects/rancangjarkom.jpg" alt="Dokumentasi Perancangan Jaringan Komputer Polines" class="project-stage-img">
+                </div>
+              </article>
 
-          <!-- Project 4 -->
-          <article class="bento-card project-card project-wide surface-ice reveal" data-category="web-development" data-project-id="proj-4">
-            <div class="card-meta">
-              <span class="meta-pill">Web Development</span>
-              <span class="meta-year">2025</span>
-            </div>
-            <h3 class="project-title">Pembuatan Website Manajemen Air (MAWAR)</h3>
-            <div class="project-mockup">
-              <img src="assets/projects/mawar.jpg" alt="Tampilan Website Manajemen Air (MAWAR)" class="project-thumb" loading="lazy">
-            </div>
-            <button type="button" class="project-open-btn" data-open-project="proj-4">
-              <span>Inspect Project</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-          </article>
+              <!-- Project 3 -->
+              <article class="bento-card project-card surface-periwinkle" data-category="rf-electronics" data-project-id="proj-3">
+                <div class="project-card-top">
+                  <span class="meta-pill">RF &amp; Electronics</span>
+                  <span class="meta-year">2025</span>
+                </div>
+                <div class="project-visual-frame">
+                  <img src="assets/projects/antena.jpg" alt="Dokumentasi Antena Mikrostrip Rectangular Patch 2,4 GHz" class="project-stage-img">
+                </div>
+              </article>
 
-          <!-- Project 5 -->
-          <article class="bento-card project-card surface-powder reveal" data-category="networking-server" data-project-id="proj-5">
-            <div class="card-meta">
-              <span class="meta-pill">Networking &amp; Server</span>
-              <span class="meta-year">2024</span>
-            </div>
-            <h3 class="project-title">Pembangunan Server Berbasis Linux Debian dengan Layanan Web Server, FTP, dan DNS</h3>
-            <div class="project-mockup">
-              <img src="assets/projects/bangunserver.jpg" alt="Dokumentasi Pembangunan Server Linux Debian" class="project-thumb" loading="lazy">
-            </div>
-            <button type="button" class="project-open-btn" data-open-project="proj-5">
-              <span>Inspect Project</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-          </article>
+              <!-- Project 4 -->
+              <article class="bento-card project-card surface-ice" data-category="web-development" data-project-id="proj-4">
+                <div class="project-card-top">
+                  <span class="meta-pill">Web Development</span>
+                  <span class="meta-year">2025</span>
+                </div>
+                <div class="project-visual-frame">
+                  <img src="assets/projects/mawar.jpg" alt="Tampilan Website Manajemen Air (MAWAR)" class="project-stage-img">
+                </div>
+              </article>
 
-          <!-- Project 6 -->
-          <article class="bento-card project-card surface-sakura reveal" data-category="iot-embedded" data-project-id="proj-6">
-            <div class="card-meta">
-              <span class="meta-pill">IoT &amp; Embedded</span>
-              <span class="meta-year">2024</span>
-            </div>
-            <h3 class="project-title">Deteksi Hujan Menggunakan Arduino, Rain Sensor, Buzzer, LED, dan LCD</h3>
-            <div class="project-mockup">
-              <img src="assets/projects/deteksihujan.jpg" alt="Dokumentasi Rangkaian Deteksi Hujan Arduino" class="project-thumb" loading="lazy">
-            </div>
-            <button type="button" class="project-open-btn" data-open-project="proj-6">
-              <span>Inspect Project</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-          </article>
+              <!-- Project 5 -->
+              <article class="bento-card project-card surface-powder" data-category="networking-server" data-project-id="proj-5">
+                <div class="project-card-top">
+                  <span class="meta-pill">Networking &amp; Server</span>
+                  <span class="meta-year">2024</span>
+                </div>
+                <div class="project-visual-frame">
+                  <img src="assets/projects/bangunserver.jpg" alt="Dokumentasi Pembangunan Server Linux Debian" class="project-stage-img">
+                </div>
+              </article>
 
-          <!-- Project 7 -->
-          <article class="bento-card project-card surface-periwinkle reveal" data-category="iot-embedded" data-project-id="proj-7">
-            <div class="card-meta">
-              <span class="meta-pill">IoT &amp; Embedded</span>
-              <span class="meta-year">2024</span>
-            </div>
-            <h3 class="project-title">Smart Lamp</h3>
-            <div class="project-mockup">
-              <img src="assets/projects/smartlamp.jpg" alt="Dokumentasi Proyek Smart Lamp" class="project-thumb" loading="lazy">
-            </div>
-            <button type="button" class="project-open-btn" data-open-project="proj-7">
-              <span>Inspect Project</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-          </article>
+              <!-- Project 6 -->
+              <article class="bento-card project-card surface-sakura" data-category="iot-embedded" data-project-id="proj-6">
+                <div class="project-card-top">
+                  <span class="meta-pill">IoT &amp; Embedded</span>
+                  <span class="meta-year">2024</span>
+                </div>
+                <div class="project-visual-frame">
+                  <img src="assets/projects/deteksihujan.jpg" alt="Dokumentasi Rangkaian Deteksi Hujan Arduino" class="project-stage-img">
+                </div>
+              </article>
 
-          <!-- Project 8 -->
-          <article class="bento-card project-card surface-ice reveal" data-category="rf-electronics" data-project-id="proj-8">
-            <div class="card-meta">
-              <span class="meta-pill">RF &amp; Electronics</span>
-              <span class="meta-year">2023</span>
+              <!-- Project 7 -->
+              <article class="bento-card project-card surface-periwinkle" data-category="iot-embedded" data-project-id="proj-7">
+                <div class="project-card-top">
+                  <span class="meta-pill">IoT &amp; Embedded</span>
+                  <span class="meta-year">2024</span>
+                </div>
+                <div class="project-visual-frame">
+                  <img src="assets/projects/smartlamp.jpg" alt="Dokumentasi Proyek Smart Lamp" class="project-stage-img">
+                </div>
+              </article>
+
+              <!-- Project 8 -->
+              <article class="bento-card project-card surface-ice" data-category="rf-electronics" data-project-id="proj-8">
+                <div class="project-card-top">
+                  <span class="meta-pill">RF &amp; Electronics</span>
+                  <span class="meta-year">2023</span>
+                </div>
+                <div class="project-visual-frame">
+                  <img src="assets/projects/powersupply.jpg" alt="Dokumentasi Power Supply Variable Switching 0–50 V" class="project-stage-img">
+                </div>
+              </article>
             </div>
-            <h3 class="project-title">Power Supply Variable Switching 0–50 V</h3>
-            <div class="project-mockup">
-              <img src="assets/projects/powersupply.jpg" alt="Dokumentasi Power Supply Variable Switching 0–50 V" class="project-thumb" loading="lazy">
-            </div>
-            <button type="button" class="project-open-btn" data-open-project="proj-8">
-              <span>Inspect Project</span>
-              <span aria-hidden="true">↗</span>
+
+            <button type="button" class="carousel-nav-btn carousel-next" id="carousel-next" aria-label="Next project">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
-          </article>
+          </div>
+
+          <div class="project-active-caption" id="project-active-caption">
+            <h3 class="active-project-title" id="active-project-title">Alat Pendeteksi Angin Kencang dengan Notifikasi Whatsapp dan Website</h3>
+            <div class="active-project-meta-row">
+              <span class="active-project-sub" id="active-project-sub">IoT &amp; Embedded · 2026</span>
+              <span class="meta-sep" aria-hidden="true">·</span>
+              <button type="button" class="project-open-btn" id="active-project-inspect" data-open-project="proj-2">
+                <span>Inspect Project</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+            <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Select project slide"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -701,7 +712,30 @@
           </article>
 
           <!-- Cert 5 -->
-          <article class="bento-card cert-card surface-powder reveal">
+          <article class="bento-card cert-card surface-sakura reveal">
+            <div class="card-meta">
+              <span class="meta-pill">Digital Talent Scholarship</span>
+              <span class="meta-year">2025</span>
+            </div>
+            <h3 class="cert-title">Mindset Digital (Micro Skill)</h3>
+            <div class="credential-id-box">
+              <span class="cred-label">Credential ID</span>
+              <code class="cred-value">2299815850-6900</code>
+            </div>
+            <div class="cert-actions">
+              <button
+                type="button"
+                class="cert-btn cert-btn-primary"
+                data-copy="2299815850-6900"
+                data-copy-label="Mindset Digital Credential ID">
+                <span>Copy ID</span>
+              </button>
+              <button type="button" class="cert-btn cert-btn-ghost" data-open-cert="cert-6">Preview</button>
+            </div>
+          </article>
+         
+          <!-- Cert 6 -->
+           <article class="bento-card cert-card surface-powder reveal">
             <div class="card-meta">
               <span class="meta-pill">Cisco Networking Academy</span>
               <span class="meta-year">2024</span>
@@ -718,29 +752,6 @@
                 <span aria-hidden="true">↗</span>
               </a>
               <button type="button" class="cert-btn cert-btn-ghost" data-open-cert="cert-5">Preview</button>
-            </div>
-          </article>
-
-          <!-- Cert 6 -->
-          <article class="bento-card cert-card surface-sakura reveal">
-            <div class="card-meta">
-              <span class="meta-pill">Digital Talent Scholarship</span>
-              <span class="meta-year">2024/2025</span>
-            </div>
-            <h3 class="cert-title">Mindset Digital (Micro Skill)</h3>
-            <div class="credential-id-box">
-              <span class="cred-label">Credential ID</span>
-              <code class="cred-value">2299815850-6900</code>
-            </div>
-            <div class="cert-actions">
-              <button
-                type="button"
-                class="cert-btn cert-btn-primary"
-                data-copy="2299815850-6900"
-                data-copy-label="Mindset Digital Credential ID">
-                <span>Copy ID</span>
-              </button>
-              <button type="button" class="cert-btn cert-btn-ghost" data-open-cert="cert-6">Preview</button>
             </div>
           </article>
         </div>
@@ -873,21 +884,23 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
 
-      <div class="modal-meta">
-        <span class="meta-pill" id="modal-category">Category</span>
-        <span class="meta-year" id="modal-year">Year</span>
+      <div class="modal-scroll" id="modal-scroll">
+        <div class="modal-meta">
+          <span class="meta-pill" id="modal-category">Category</span>
+          <span class="meta-year" id="modal-year">Year</span>
+        </div>
+
+        <h3 class="modal-title" id="modal-title">Title</h3>
+        <p class="modal-subtitle" id="modal-subtitle" hidden></p>
+
+        <div class="modal-visual" id="modal-visual-wrap">
+          <img id="modal-image" src="assets/project-preview-placeholder.svg" alt="Preview dokumentasi" class="modal-image">
+        </div>
+
+        <div class="modal-body" id="modal-body"></div>
+
+        <div class="modal-actions" id="modal-actions"></div>
       </div>
-
-      <h3 class="modal-title" id="modal-title">Title</h3>
-      <p class="modal-subtitle" id="modal-subtitle" hidden></p>
-
-      <div class="modal-visual" id="modal-visual-wrap">
-        <img id="modal-image" src="assets/project-preview-placeholder.svg" alt="Preview dokumentasi" class="modal-image">
-      </div>
-
-      <div class="modal-body" id="modal-body"></div>
-
-      <div class="modal-actions" id="modal-actions"></div>
     </div>
   </div>
 
