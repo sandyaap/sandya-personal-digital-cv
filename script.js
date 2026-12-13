@@ -717,6 +717,7 @@
   function closeModal() {
     if (!modal || modal.hidden) return;
     modal.hidden = true;
+    modal.classList.remove('modal-is-cert', 'modal-has-thumbs');
     activeGalleryState = null;
     document.body.style.overflow = '';
     if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
@@ -728,6 +729,7 @@
     const project = PROJECTS_DATA[projectId];
     if (!project) return;
     activeGalleryState = null;
+    if (modal) modal.classList.remove('modal-is-cert', 'modal-has-thumbs');
 
     modalCategory.textContent = project.category;
     modalYear.textContent = project.year;
@@ -782,6 +784,7 @@
     if (!items || !items.length) return;
     const safeIndex = Math.max(0, Math.min(startIndex, items.length - 1));
     activeGalleryState = { items, index: safeIndex };
+    if (modal) modal.classList.toggle('modal-has-thumbs', items.length > 1);
 
     modalVisualWrap.hidden = false;
 
@@ -841,6 +844,7 @@
   function openExperienceModal(expId, startIndex = 0) {
     const exp = EXPERIENCE_GALLERY[expId];
     if (!exp || !exp.photos.length) return;
+    if (modal) modal.classList.remove('modal-is-cert', 'modal-has-thumbs');
 
     modalCategory.textContent = exp.type;
     modalYear.textContent = exp.period;
@@ -858,6 +862,10 @@
     const cert = CERTIFICATES_DATA[certId];
     if (!cert) return;
     activeGalleryState = null;
+    if (modal) {
+      modal.classList.add('modal-is-cert');
+      modal.classList.remove('modal-has-thumbs');
+    }
 
     modalCategory.textContent = cert.issuer;
     modalYear.textContent = cert.year;

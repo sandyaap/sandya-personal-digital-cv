@@ -2303,6 +2303,14 @@ a.contact-value:hover {
   background: transparent;
 }
 
+.modal-backdrop.modal-is-cert .modal-image {
+  max-height: clamp(150px, calc(92vh - 325px), 290px);
+}
+
+.modal-backdrop.modal-is-cert.modal-has-thumbs .modal-image {
+  max-height: clamp(140px, calc(92vh - 375px), 260px);
+}
+
 .modal-body {
   font-size: 0.94rem;
   line-height: 1.6;
