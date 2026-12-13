@@ -1518,7 +1518,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     12. Light & Dark Theme Switcher (with LocalStorage Persistence)
+     12. Light & Dark Theme Switcher (Default: Light Mode on Open)
      ------------------------------------------------------------------------ */
   const themeToggleBtn = document.getElementById('theme-toggle');
 
@@ -1539,32 +1539,13 @@
     }
   }
 
-  const initialTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-  applyTheme(initialTheme, false);
+  applyTheme('light', false);
 
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
       const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
       const next = current === 'dark' ? 'light' : 'dark';
       applyTheme(next, true);
-      try {
-        localStorage.setItem('sandya-theme', next);
-      } catch {
-        // Ignore storage restrictions
-      }
-    });
-  }
-
-  if (window.matchMedia) {
-    const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    colorSchemeQuery.addEventListener('change', (event) => {
-      try {
-        if (!localStorage.getItem('sandya-theme')) {
-          applyTheme(event.matches ? 'dark' : 'light', false);
-        }
-      } catch {
-        applyTheme(event.matches ? 'dark' : 'light', false);
-      }
     });
   }
 })();
