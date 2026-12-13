@@ -23,6 +23,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600..900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('sandya-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -63,16 +76,41 @@
         <a class="nav-link nav-cta-pill" href="#contact" data-section="contact">Contact</a>
       </nav>
 
-      <button
-        type="button"
-        class="nav-toggle"
-        id="nav-toggle"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        aria-label="Toggle navigation menu">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Aktifkan tema gelap"
+          aria-pressed="false"
+          title="Ganti tema gelap / terang">
+          <svg class="theme-icon icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="nav-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Toggle navigation menu">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
     </div>
 
     <!-- Mobile Dropdown Pill Menu -->
@@ -178,7 +216,7 @@
             </div>
             <h3 class="bento-heading">Designing connections that stay resilient from antenna to interface.</h3>
             <p class="bento-text">
-              Ketertarikan saya pada dunia teknik telekomunikasi berawal dari rasa ingin tahu tentang bagaimana sinyal radio, serat optik, dan perangkat jaringan bekerja selaras menjaga konektivitas tetap stabil. Melalui pendidikan vokasi di Politeknik Negeri Semarang, sertifikasi BNSP RF Engineer, serta pengalaman magang di penyedia layanan internet (ISP), saya terbiasa menangani tantangan teknis mulai dari analisis drive test seluler, pengukuran optik, konfigurasi router dan switch, koordinasi troubleshooting lapangan, IoT, dll.
+             Ketertarikan saya pada dunia Teknik Telekomunikasi berawal dari rasa ingin tahu tentang bagaimana sinyal radio, serat optik, dan perangkat jaringan saling bekerja untuk menjaga konektivitas tetap stabil. Melalui pendidikan vokasi di Politeknik Negeri Semarang, sertifikasi BNSP RF Engineer, serta pengalaman magang di penyedia layanan internet (ISP), saya terbiasa menangani tantangan teknis mulai dari analisis drive test seluler, pengukuran optik, konfigurasi router dan switch, koordinasi troubleshooting lapangan, IoT, dll.
             </p>
             <p class="bento-text">
               Selain kegiatan akademik dan teknis, saya aktif sebagai Wakil Ketua Divisi Kreatif PolinesTV. Saya terlibat dalam koordinasi tim produksi, siaran langsung, dan pembuatan konten visual. Kegiatan ini membantu saya mengembangkan kemampuan bekerja sama, berkomunikasi, memimpin tim, dan menyelesaikan masalah.
@@ -435,6 +473,20 @@
               <li>Memantau perkembangan pekerjaan lapangan dan memperbarui status tugas tim teknis.</li>
               <li>Mengelola Berita Acara (BA) penyelesaian pekerjaan dan order layanan kepada ISP pihak ketiga hingga proses selesai.</li>
             </ul>
+            <div class="exp-doc-row">
+              <div class="exp-thumbs">
+                <button type="button" class="exp-thumb-btn" data-open-exp="exp-1" data-exp-index="0" aria-label="Buka foto dokumentasi magang NEXA">
+                  <img src="assets/experience/magangnexa.jpg" alt="Dokumentasi magang di PT Internet Mulia Untuk Negeri (NEXA)" loading="lazy">
+                </button>
+                <button type="button" class="exp-thumb-btn" data-open-exp="exp-1" data-exp-index="1" aria-label="Buka Sertifikat Magang NEXA">
+                  <img src="assets/experience/Sertifikatmagang.jpg" alt="Sertifikat Magang PT Internet Mulia Untuk Negeri (NEXA)" loading="lazy">
+                </button>
+              </div>
+              <button type="button" class="exp-gallery-btn" data-open-exp="exp-1" data-exp-index="0">
+                <span>2 Foto</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
           </article>
 
           <article class="timeline-card surface-sakura reveal">
@@ -453,6 +505,17 @@
               <li>Memantau alarm pada BTS dan tingkat sel (cell-level) serta melakukan pemeriksaan konsistensi jaringan.</li>
               <li>Mengevaluasi konfigurasi antena dan melakukan optimasi fisik jaringan 2G, 3G, dan 4G.</li>
             </ul>
+            <div class="exp-doc-row">
+              <div class="exp-thumbs">
+                <button type="button" class="exp-thumb-btn" data-open-exp="exp-2" data-exp-index="0" aria-label="Buka foto dokumentasi pelatihan RF Engineer VSGA dan BNSP">
+                  <img src="assets/experience/bnsp.jpg" alt="Dokumentasi pelatihan dan sertifikasi RF Engineer VSGA BNSP" loading="lazy">
+                </button>
+              </div>
+              <button type="button" class="exp-gallery-btn" data-open-exp="exp-2" data-exp-index="0">
+                <span>Dokumentasi</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
           </article>
 
           <article class="timeline-card surface-periwinkle reveal">
@@ -471,6 +534,26 @@
               <li>Bertugas sebagai operator kamera dalam pembuatan Video Profil Polines.</li>
               <li>Berkontribusi dalam produksi videografi dan dokumentasi acara Dies Natalis serta Electro Expo Polines 2024.</li>
             </ul>
+            <div class="exp-doc-row">
+              <div class="exp-thumbs">
+                <button type="button" class="exp-thumb-btn" data-open-exp="exp-3" data-exp-index="0" aria-label="Buka foto Wisuda ke-54 Polines">
+                  <img src="assets/experience/wispus1.jpg" alt="Dokumentasi Wisuda ke-54 Polines bersama tim PolinesTV" loading="lazy">
+                </button>
+                <button type="button" class="exp-thumb-btn" data-open-exp="exp-3" data-exp-index="3" aria-label="Buka foto IIIEX 2025">
+                  <img src="assets/experience/iiiex1.jpg" alt="Dokumentasi acara Indonesia International Invention Expo 2025" loading="lazy">
+                </button>
+                <button type="button" class="exp-thumb-btn" data-open-exp="exp-3" data-exp-index="5" aria-label="Buka foto produksi Video Profil Polines">
+                  <img src="assets/experience/profilpolines1.jpg" alt="Dokumentasi produksi Video Profil Polines" loading="lazy">
+                </button>
+                <button type="button" class="exp-thumb-btn" data-open-exp="exp-3" data-exp-index="7" aria-label="Buka foto Dies Natalis Polines 2024">
+                  <img src="assets/experience/diesnatalis1.jpg" alt="Dokumentasi Dies Natalis Polines 2024" loading="lazy">
+                </button>
+              </div>
+              <button type="button" class="exp-gallery-btn" data-open-exp="exp-3" data-exp-index="0">
+                <span>9 Foto</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
           </article>
         </div>
       </div>

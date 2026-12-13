@@ -153,6 +153,78 @@
     }
   };
 
+  const EXPERIENCE_GALLERY = {
+    'exp-1': {
+      type: 'Industry Internship',
+      period: 'Mar – Aug 2026',
+      title: 'Technical Administration Intern – PT Internet Mulia Untuk Negeri (NEXA)',
+      photos: [
+        {
+          src: 'assets/experience/magangnexa.jpg',
+          caption: 'Dokumentasi kegiatan magang bersama tim teknis PT Internet Mulia Untuk Negeri (NEXA).'
+        },
+        {
+          src: 'assets/experience/Sertifikatmagang.jpg',
+          caption: 'Sertifikat Magang – PT Internet Mulia Untuk Negeri (NEXA).'
+        }
+      ]
+    },
+    'exp-2': {
+      type: 'Vocational Training',
+      period: 'Aug – Sep 2025',
+      title: 'RF Engineer Training – VSGA, KOMDIGI & BNSP',
+      photos: [
+        {
+          src: 'assets/experience/bnsp.jpg',
+          caption: 'Dokumentasi pelatihan dan uji kompetensi sertifikasi RF Engineer (VSGA – BNSP).'
+        }
+      ]
+    },
+    'exp-3': {
+      type: 'Campus Organization',
+      period: 'May 2024 – Oct 2025',
+      title: 'Deputy Head of Creative Division – PolinesTV',
+      photos: [
+        {
+          src: 'assets/experience/wispus1.jpg',
+          caption: 'Tim produksi PolinesTV pada Wisuda ke-54 Politeknik Negeri Semarang 2025.'
+        },
+        {
+          src: 'assets/experience/wispus2.jpg',
+          caption: 'Dokumentasi bersama kru siaran Wisuda ke-54 Politeknik Negeri Semarang 2025.'
+        },
+        {
+          src: 'assets/experience/wispus3.jpg',
+          caption: 'Bertugas sebagai operator switcher di ruang kendali siaran Wisuda ke-54 Polines 2025.'
+        },
+        {
+          src: 'assets/experience/iiiex1.jpg',
+          caption: 'Tim PolinesTV pada acara Indonesia International Invention Expo (IIIEX) 2025.'
+        },
+        {
+          src: 'assets/experience/iiiex2.jpg',
+          caption: 'Mengoperasikan grafis siaran (broadcast graphics) pada IIIEX 2025.'
+        },
+        {
+          src: 'assets/experience/profilpolines1.jpg',
+          caption: 'Bertugas sebagai operator kamera dalam pembuatan Video Profil Polines.'
+        },
+        {
+          src: 'assets/experience/profilpolines2.jpg',
+          caption: 'Koordinasi konsep dan produksi kreatif Video Profil Polines bersama tim.'
+        },
+        {
+          src: 'assets/experience/diesnatalis1.jpg',
+          caption: 'Dokumentasi tim PolinesTV pada Dies Natalis Politeknik Negeri Semarang 2024.'
+        },
+        {
+          src: 'assets/experience/diesnatalis2.jpg',
+          caption: 'Apresiasi dan dokumentasi kegiatan Dies Natalis & Electro Expo Polines 2024.'
+        }
+      ]
+    }
+  };
+
   /* ------------------------------------------------------------------------
      1. Toast Notification Helper
      ------------------------------------------------------------------------ */
@@ -583,6 +655,7 @@
   const modalActions = document.getElementById('modal-actions');
 
   let lastFocusedElement = null;
+  let activeGalleryState = null;
 
   function openModal() {
     if (!modal) return;
@@ -600,6 +673,7 @@
   function closeModal() {
     if (!modal || modal.hidden) return;
     modal.hidden = true;
+    activeGalleryState = null;
     document.body.style.overflow = '';
     if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
       lastFocusedElement.focus();
@@ -609,6 +683,7 @@
   function openProjectModal(projectId) {
     const project = PROJECTS_DATA[projectId];
     if (!project) return;
+    activeGalleryState = null;
 
     modalCategory.textContent = project.category;
     modalYear.textContent = project.year;
@@ -635,9 +710,104 @@
     openModal();
   }
 
+  function renderExperienceGalleryFrame() {
+    if (!activeGalleryState) return;
+    const { exp, index } = activeGalleryState;
+    const photo = exp.photos[index];
+    if (!photo) return;
+
+    modalImage.src = photo.src;
+    modalImage.alt = photo.caption;
+
+    const captionEl = modalBody.querySelector('.modal-gallery-caption');
+    if (captionEl) captionEl.textContent = photo.caption;
+
+    const thumbBtns = modalBody.querySelectorAll('.modal-thumb-item');
+    thumbBtns.forEach((btn, i) => {
+      btn.classList.toggle('is-active', i === index);
+    });
+
+    const counterEl = modalActions.querySelector('.modal-gallery-counter');
+    if (counterEl) {
+      const pad = (n) => String(n).padStart(2, '0');
+      counterEl.textContent = `${pad(index + 1)} / ${pad(exp.photos.length)}`;
+    }
+  }
+
+  function openExperienceModal(expId, startIndex = 0) {
+    const exp = EXPERIENCE_GALLERY[expId];
+    if (!exp || !exp.photos.length) return;
+
+    const safeIndex = Math.max(0, Math.min(startIndex, exp.photos.length - 1));
+    activeGalleryState = { exp, index: safeIndex };
+
+    modalCategory.textContent = exp.type;
+    modalYear.textContent = exp.period;
+    modalTitle.textContent = exp.title;
+    modalSubtitle.hidden = true;
+
+    modalVisualWrap.hidden = false;
+    modalBody.innerHTML = '';
+    modalActions.innerHTML = '';
+
+    const caption = document.createElement('p');
+    caption.className = 'modal-gallery-caption';
+    modalBody.appendChild(caption);
+
+    if (exp.photos.length > 1) {
+      const strip = document.createElement('div');
+      strip.className = 'modal-thumb-strip';
+      exp.photos.forEach((p, idx) => {
+        const thumbBtn = document.createElement('button');
+        thumbBtn.type = 'button';
+        thumbBtn.className = 'modal-thumb-item';
+        thumbBtn.setAttribute('aria-label', `Foto ${idx + 1}: ${p.caption}`);
+        const img = document.createElement('img');
+        img.src = p.src;
+        img.alt = p.caption;
+        thumbBtn.appendChild(img);
+        thumbBtn.addEventListener('click', () => {
+          activeGalleryState.index = idx;
+          renderExperienceGalleryFrame();
+        });
+        strip.appendChild(thumbBtn);
+      });
+      modalBody.appendChild(strip);
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'cert-btn cert-btn-ghost';
+      prevBtn.textContent = '← Sebelumnya';
+      prevBtn.addEventListener('click', () => {
+        activeGalleryState.index = (activeGalleryState.index - 1 + exp.photos.length) % exp.photos.length;
+        renderExperienceGalleryFrame();
+      });
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'cert-btn cert-btn-primary';
+      nextBtn.textContent = 'Berikutnya →';
+      nextBtn.addEventListener('click', () => {
+        activeGalleryState.index = (activeGalleryState.index + 1) % exp.photos.length;
+        renderExperienceGalleryFrame();
+      });
+
+      const counter = document.createElement('span');
+      counter.className = 'modal-gallery-counter';
+
+      modalActions.appendChild(prevBtn);
+      modalActions.appendChild(nextBtn);
+      modalActions.appendChild(counter);
+    }
+
+    renderExperienceGalleryFrame();
+    openModal();
+  }
+
   function openCertificateModal(certId) {
     const cert = CERTIFICATES_DATA[certId];
     if (!cert) return;
+    activeGalleryState = null;
 
     modalCategory.textContent = cert.issuer;
     modalYear.textContent = cert.year;
@@ -693,6 +863,14 @@
     const openCertTrigger = event.target.closest('[data-open-cert]');
     if (openCertTrigger) {
       openCertificateModal(openCertTrigger.getAttribute('data-open-cert'));
+      return;
+    }
+
+    const openExpTrigger = event.target.closest('[data-open-exp]');
+    if (openExpTrigger) {
+      const expId = openExpTrigger.getAttribute('data-open-exp');
+      const idx = Number(openExpTrigger.getAttribute('data-exp-index') || 0);
+      openExperienceModal(expId, idx);
     }
   });
 
@@ -713,6 +891,23 @@
       closeModal();
       closeMobileMenu();
       return;
+    }
+
+    if (activeGalleryState && activeGalleryState.exp.photos.length > 1 && modal && !modal.hidden) {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        const len = activeGalleryState.exp.photos.length;
+        activeGalleryState.index = (activeGalleryState.index - 1 + len) % len;
+        renderExperienceGalleryFrame();
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        const len = activeGalleryState.exp.photos.length;
+        activeGalleryState.index = (activeGalleryState.index + 1) % len;
+        renderExperienceGalleryFrame();
+        return;
+      }
     }
 
     if (event.key === 'Tab' && modal && !modal.hidden) {
@@ -1006,8 +1201,11 @@
           const dy = n.y - m.y;
           const dist = Math.hypot(dx, dy);
           if (dist < maxLinkDist) {
-            const alpha = (1 - dist / maxLinkDist) * 0.18;
-            ctx.strokeStyle = `rgba(100, 116, 139, ${alpha.toFixed(3)})`;
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            const alpha = (1 - dist / maxLinkDist) * (isDark ? 0.22 : 0.18);
+            ctx.strokeStyle = isDark
+              ? `rgba(186, 230, 253, ${alpha.toFixed(3)})`
+              : `rgba(100, 116, 139, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
@@ -1318,4 +1516,55 @@
       window.history.replaceState(null, '', href === '#top' ? '#profile' : href);
     }
   });
+
+  /* ------------------------------------------------------------------------
+     12. Light & Dark Theme Switcher (with LocalStorage Persistence)
+     ------------------------------------------------------------------------ */
+  const themeToggleBtn = document.getElementById('theme-toggle');
+
+  function applyTheme(theme, announce = false) {
+    const isDark = theme === 'dark';
+    document.documentElement.dataset.theme = theme;
+
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+      themeToggleBtn.setAttribute(
+        'aria-label',
+        isDark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'
+      );
+    }
+
+    if (announce) {
+      showToast(isDark ? 'Tema gelap diaktifkan' : 'Tema terang diaktifkan');
+    }
+  }
+
+  const initialTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  applyTheme(initialTheme, false);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+      try {
+        localStorage.setItem('sandya-theme', next);
+      } catch {
+        // Ignore storage restrictions
+      }
+    });
+  }
+
+  if (window.matchMedia) {
+    const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    colorSchemeQuery.addEventListener('change', (event) => {
+      try {
+        if (!localStorage.getItem('sandya-theme')) {
+          applyTheme(event.matches ? 'dark' : 'light', false);
+        }
+      } catch {
+        applyTheme(event.matches ? 'dark' : 'light', false);
+      }
+    });
+  }
 })();
