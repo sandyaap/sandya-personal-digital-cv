@@ -2290,7 +2290,7 @@ a.contact-value:hover {
 
 .modal-image {
   width: 100%;
-  max-height: 255px;
+  max-height: 295px;
   object-fit: contain;
   background: #FFFFFF;
 }
@@ -2325,6 +2325,10 @@ a.contact-value:hover {
   gap: 8px;
   overflow-x: auto;
   padding: 4px 2px 6px;
+}
+
+.modal-thumb-strip + p {
+  margin-top: 10px;
 }
 
 .modal-thumb-strip::-webkit-scrollbar {

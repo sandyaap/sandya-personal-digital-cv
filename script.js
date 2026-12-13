@@ -109,7 +109,13 @@
       title: 'CCNA: Enterprise Networking, Security, and Automation',
       description: 'Sertifikasi kompetensi jaringan tingkat enterprise yang mencakup konfigurasi OSPF, keamanan jaringan, WAN, serta pengenalan otomasi jaringan.',
       credentialUrl: 'https://www.credly.com/badges/6d557901-f792-49e6-a38d-dd05c1f6f650/linked_in_profile',
-      credentialId: null
+      credentialId: null,
+      images: [
+        {
+          src: 'assets/certificates/Enterprise Networking, Security, and Automation.jpg',
+          caption: 'Sertifikat CCNA: Enterprise Networking, Security, and Automation – Cisco Networking Academy (2026).'
+        }
+      ]
     },
     'cert-2': {
       issuer: 'BNSP (Badan Nasional Sertifikasi Profesi)',
@@ -117,7 +123,17 @@
       title: 'Certified RF Engineer',
       description: 'Sertifikasi kompetensi nasional resmi dari BNSP untuk kualifikasi Radio Frequency (RF) Engineer.',
       credentialUrl: null,
-      credentialId: '61200 2153 0002429 2025'
+      credentialId: '61200 2153 0002429 2025',
+      images: [
+        {
+          src: 'assets/certificates/rfengineerbnsp1.jpg',
+          caption: 'Halaman depan sertifikat BNSP Certified RF Engineer (2025).'
+        },
+        {
+          src: 'assets/certificates/rfengineerbnsp2.jpg',
+          caption: 'Halaman belakang daftar unit kompetensi BNSP Certified RF Engineer.'
+        }
+      ]
     },
     'cert-3': {
       issuer: 'VSGA · Digital Talent Scholarship · KOMDIGI',
@@ -125,7 +141,17 @@
       title: 'RF Engineer Training',
       description: 'Pelatihan intensif Vocational School Graduate Academy (VSGA) Kementerian Komunikasi dan Digital meliputi drive test 2G/3G/4G, TEMS Investigation, Atoll, G-NetTrack, dan optimasi fisik antena.',
       credentialUrl: null,
-      credentialId: '193107501110-7'
+      credentialId: '193107501110-7',
+      images: [
+        {
+          src: 'assets/certificates/Radio Frequency Engineer Vocational School Graduate Academy Digital Talent Scholarship 2025.jpg',
+          caption: 'Sertifikat pelatihan RF Engineer VSGA DTS KOMDIGI (Halaman 1).'
+        },
+        {
+          src: 'assets/certificates/Radio Frequency Engineer Vocational School Graduate Academy Digital Talent Scholarship 2025(2).jpg',
+          caption: 'Lampiran materi & unit kompetensi RF Engineer VSGA DTS KOMDIGI (Halaman 2).'
+        }
+      ]
     },
     'cert-4': {
       issuer: 'Cisco Networking Academy',
@@ -133,7 +159,13 @@
       title: 'CCNA: Switching, Routing, and Wireless Essentials',
       description: 'Sertifikasi lanjutan mengenai konfigurasi VLAN, STP, inter-VLAN routing, keamanan switch, serta jaringan nirkabel (WLAN).',
       credentialUrl: 'https://www.credly.com/badges/1e3ac0ae-6624-4284-aecb-ef5aba1fd2d9/linked_in_profile',
-      credentialId: null
+      credentialId: null,
+      images: [
+        {
+          src: 'assets/certificates/Switching, Routing, and Wireless Essentials.jpg',
+          caption: 'Sertifikat CCNA: Switching, Routing, and Wireless Essentials – Cisco Networking Academy (2025).'
+        }
+      ]
     },
     'cert-5': {
       issuer: 'Digital Talent Scholarship',
@@ -141,7 +173,13 @@
       title: 'Mindset Digital (Micro Skill)',
       description: 'Sertifikasi micro-skill penguatan literasi digital, pola pikir adaptif teknologi, dan kolaborasi kerja modern.',
       credentialUrl: null,
-      credentialId: '2299815850-6900'
+      credentialId: '2299815850-6900',
+      images: [
+        {
+          src: 'assets/certificates/Mindset Digital (Micro Skill).jpg',
+          caption: 'Sertifikat Mindset Digital (Micro Skill) – Digital Talent Scholarship (2025).'
+        }
+      ]
     },
     'cert-6': {
       issuer: 'Cisco Networking Academy',
@@ -149,7 +187,13 @@
       title: 'Linux Unhatched',
       description: 'Pelatihan dasar administrasi sistem operasi Linux, perintah CLI esensial, manajemen file, dan hak akses.',
       credentialUrl: 'https://www.credly.com/badges/6d557901-f792-49e6-a38d-dd05c1f6f650/linked_in_profile',
-      credentialId: null
+      credentialId: null,
+      images: [
+        {
+          src: 'assets/certificates/linuxunhatched.jpg',
+          caption: 'Sertifikat Linux Unhatched – Cisco Networking Academy (2024).'
+        }
+      ]
     }
   };
 
@@ -710,17 +754,17 @@
     openModal();
   }
 
-  function renderExperienceGalleryFrame() {
+  function renderModalGalleryFrame() {
     if (!activeGalleryState) return;
-    const { exp, index } = activeGalleryState;
-    const photo = exp.photos[index];
-    if (!photo) return;
+    const { items, index } = activeGalleryState;
+    const item = items[index];
+    if (!item) return;
 
-    modalImage.src = photo.src;
-    modalImage.alt = photo.caption;
+    modalImage.src = item.src;
+    modalImage.alt = item.caption;
 
     const captionEl = modalBody.querySelector('.modal-gallery-caption');
-    if (captionEl) captionEl.textContent = photo.caption;
+    if (captionEl) captionEl.textContent = item.caption;
 
     const thumbBtns = modalBody.querySelectorAll('.modal-thumb-item');
     thumbBtns.forEach((btn, i) => {
@@ -730,45 +774,36 @@
     const counterEl = modalActions.querySelector('.modal-gallery-counter');
     if (counterEl) {
       const pad = (n) => String(n).padStart(2, '0');
-      counterEl.textContent = `${pad(index + 1)} / ${pad(exp.photos.length)}`;
+      counterEl.textContent = `${pad(index + 1)} / ${pad(items.length)}`;
     }
   }
 
-  function openExperienceModal(expId, startIndex = 0) {
-    const exp = EXPERIENCE_GALLERY[expId];
-    if (!exp || !exp.photos.length) return;
-
-    const safeIndex = Math.max(0, Math.min(startIndex, exp.photos.length - 1));
-    activeGalleryState = { exp, index: safeIndex };
-
-    modalCategory.textContent = exp.type;
-    modalYear.textContent = exp.period;
-    modalTitle.textContent = exp.title;
-    modalSubtitle.hidden = true;
+  function setupModalGallery(items, startIndex = 0, itemLabel = 'Foto') {
+    if (!items || !items.length) return;
+    const safeIndex = Math.max(0, Math.min(startIndex, items.length - 1));
+    activeGalleryState = { items, index: safeIndex };
 
     modalVisualWrap.hidden = false;
-    modalBody.innerHTML = '';
-    modalActions.innerHTML = '';
 
     const caption = document.createElement('p');
     caption.className = 'modal-gallery-caption';
     modalBody.appendChild(caption);
 
-    if (exp.photos.length > 1) {
+    if (items.length > 1) {
       const strip = document.createElement('div');
       strip.className = 'modal-thumb-strip';
-      exp.photos.forEach((p, idx) => {
+      items.forEach((entry, idx) => {
         const thumbBtn = document.createElement('button');
         thumbBtn.type = 'button';
         thumbBtn.className = 'modal-thumb-item';
-        thumbBtn.setAttribute('aria-label', `Foto ${idx + 1}: ${p.caption}`);
+        thumbBtn.setAttribute('aria-label', `${itemLabel} ${idx + 1}: ${entry.caption}`);
         const img = document.createElement('img');
-        img.src = p.src;
-        img.alt = p.caption;
+        img.src = entry.src;
+        img.alt = entry.caption;
         thumbBtn.appendChild(img);
         thumbBtn.addEventListener('click', () => {
           activeGalleryState.index = idx;
-          renderExperienceGalleryFrame();
+          renderModalGalleryFrame();
         });
         strip.appendChild(thumbBtn);
       });
@@ -779,8 +814,8 @@
       prevBtn.className = 'cert-btn cert-btn-ghost';
       prevBtn.textContent = '← Sebelumnya';
       prevBtn.addEventListener('click', () => {
-        activeGalleryState.index = (activeGalleryState.index - 1 + exp.photos.length) % exp.photos.length;
-        renderExperienceGalleryFrame();
+        activeGalleryState.index = (activeGalleryState.index - 1 + items.length) % items.length;
+        renderModalGalleryFrame();
       });
 
       const nextBtn = document.createElement('button');
@@ -788,8 +823,8 @@
       nextBtn.className = 'cert-btn cert-btn-primary';
       nextBtn.textContent = 'Berikutnya →';
       nextBtn.addEventListener('click', () => {
-        activeGalleryState.index = (activeGalleryState.index + 1) % exp.photos.length;
-        renderExperienceGalleryFrame();
+        activeGalleryState.index = (activeGalleryState.index + 1) % items.length;
+        renderModalGalleryFrame();
       });
 
       const counter = document.createElement('span');
@@ -800,7 +835,22 @@
       modalActions.appendChild(counter);
     }
 
-    renderExperienceGalleryFrame();
+    renderModalGalleryFrame();
+  }
+
+  function openExperienceModal(expId, startIndex = 0) {
+    const exp = EXPERIENCE_GALLERY[expId];
+    if (!exp || !exp.photos.length) return;
+
+    modalCategory.textContent = exp.type;
+    modalYear.textContent = exp.period;
+    modalTitle.textContent = exp.title;
+    modalSubtitle.hidden = true;
+
+    modalBody.innerHTML = '';
+    modalActions.innerHTML = '';
+
+    setupModalGallery(exp.photos, startIndex, 'Foto');
     openModal();
   }
 
@@ -817,14 +867,9 @@
       ? `Credential ID: ${cert.credentialId}`
       : 'Verified Digital Credential (Credly)';
 
-    modalVisualWrap.hidden = true;
     modalBody.innerHTML = '';
-
-    const desc = document.createElement('p');
-    desc.textContent = cert.description;
-    modalBody.appendChild(desc);
-
     modalActions.innerHTML = '';
+
     if (cert.credentialUrl) {
       const link = document.createElement('a');
       link.href = cert.credentialUrl;
@@ -843,6 +888,16 @@
       copyBtn.addEventListener('click', () => copyText(cert.credentialId, 'Credential ID'));
       modalActions.appendChild(copyBtn);
     }
+
+    if (cert.images && cert.images.length) {
+      setupModalGallery(cert.images, 0, 'Halaman');
+    } else {
+      modalVisualWrap.hidden = true;
+    }
+
+    const desc = document.createElement('p');
+    desc.textContent = cert.description;
+    modalBody.appendChild(desc);
 
     openModal();
   }
@@ -893,19 +948,19 @@
       return;
     }
 
-    if (activeGalleryState && activeGalleryState.exp.photos.length > 1 && modal && !modal.hidden) {
+    if (activeGalleryState && activeGalleryState.items.length > 1 && modal && !modal.hidden) {
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        const len = activeGalleryState.exp.photos.length;
+        const len = activeGalleryState.items.length;
         activeGalleryState.index = (activeGalleryState.index - 1 + len) % len;
-        renderExperienceGalleryFrame();
+        renderModalGalleryFrame();
         return;
       }
       if (event.key === 'ArrowRight') {
         event.preventDefault();
-        const len = activeGalleryState.exp.photos.length;
+        const len = activeGalleryState.items.length;
         activeGalleryState.index = (activeGalleryState.index + 1) % len;
-        renderExperienceGalleryFrame();
+        renderModalGalleryFrame();
         return;
       }
     }
